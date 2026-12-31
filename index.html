@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="掌上价">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{font:17px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#171922;background:#f4f5f7;color-scheme:light}
+body{margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+header,footer{background:#fff}
+header{padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));border-bottom:1px solid #e6e8ee}
+.head,.sub{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:23px;letter-spacing:-.03em;margin:0;line-height:1.3;display:flex;align-items:center;gap:7px;color:#173d9b}
+.brand-icon{width:28px;height:28px;border-radius:8px;box-shadow:0 2px 8px #2563eb33}
+#status{white-space:nowrap;font-weight:650;font-size:13px;color:#6a6e7c}
+#status.ready{color:#0e6849}
+#status::before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:100%;margin-right:5px}
+#source{font-size:12px;color:#5e6473;min-width:0;margin:0}
+#categories:not([hidden]){display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding-bottom:2px}
+#categories button{flex:0 0 auto;min-height:37px;padding:4px 11px;border:1px solid #d5e4fa;border-radius:20px;background:#f3f8ff;color:#173d80;font-size:12px}
+#categories button[aria-pressed=true]{background:linear-gradient(125deg,#dff5fe,#fff0cf);border-color:#9bbdf0;color:#173976;font-weight:700}
+#suggestions:not([hidden]){display:flex;gap:6px;overflow:auto;padding:4px 0;scrollbar-width:none;width:min(100%,690px);margin:0 auto}
+#suggestions button{min-height:36px}
+#suggestions button,.suggestion-result{white-space:nowrap;border:1px solid #b8d4f5;border-radius:16px;padding:5px 10px;background:#f3faff;color:#174684;font-size:12px}
+.model-list{display:flex;flex-wrap:wrap;gap:7px;padding:8px 0}
+.model-list button{white-space:normal;overflow-wrap:anywhere;min-height:36px;font-weight:650;text-align:left}
+.import{display:inline-flex;align-items:center;position:relative;white-space:nowrap;min-height:38px;font-size:13px;font-weight:650;color:#164ebc;cursor:pointer}
+.import input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+main{width:min(100%,720px);margin:auto;align-self:stretch;overflow:auto;padding:14px 15px;display:flex;flex-direction:column;gap:10px;flex-shrink:0;max-height:100%;overscroll-behavior:contain}
+.message{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;border-radius:17px;padding:10px 13px;align-self:flex-start;background:#fff;max-width:96%;font-size:15px}
+.mine{background:#2457cd;color:#fff;align-self:flex-end;max-width:90%}
+article{background:#fff;border-radius:18px;border:1px solid #e6e8ee;padding:0 13px;width:100%;overflow-wrap:anywhere;font-size:14px}
+article section{padding:10px 0;border-bottom:1px solid #eceef2}
+article section:last-child{border:0}
+article h2{font-size:15px;line-height:1.25;margin:0 0 5px}
+article p{margin:0;white-space:pre-wrap}
+.copy{display:block;width:100%;margin-top:8px;padding:7px 9px;color:#1546ab;background:#eaf0ff;font-weight:650;border-radius:9px;min-height:42px}
+footer{padding:6px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-top:1px solid #e6e8ee}
+#quick,form{width:min(100%,690px);margin:0 auto;display:flex;gap:6px}
+#quick{overflow:auto;scrollbar-width:none;padding:3px 0 7px}
+button{font:inherit;border:0;cursor:pointer}
+#quick button{white-space:nowrap;font-size:12px;background:linear-gradient(135deg,#e0f2fe,#fff7ed);color:#274576;border:1px solid #bfdbfe;border-radius:99px;min-height:32px;padding:3px 9px}
+form input{flex:1;min-width:0;border:1px solid #dce0ea;background:#f7f8fa;padding:9px 11px;border-radius:12px;font:inherit;font-size:16px}
+form button{flex:0 0 43px;height:43px;border-radius:12px;background:#2457cd;color:white;display:grid;place-items:center}
+form button svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,input:focus-visible,.import:focus-within{outline:2px solid #2457cd;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+
+</style>
+<title>掌上价</title>
+</head>
+<body>
+<header>
+  <div class="head"><h1><img class="brand-icon" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTIwIDEyMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiZ0EiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGVhNWU5Ii8+PHN0b3Agb2Zmc2V0PSI1MiUiIHN0b3AtY29sb3I9IiMyNTYzZWIiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZTNhOGEiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idGFnQSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmZmZmYiIHN0b3Atb3BhY2l0eT0iMC45NyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2RiZWFmZSIgc3RvcC1vcGFjaXR5PSIwLjkwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImJvbHRBIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTA0NyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2JnQSkiLz48Y2lyY2xlIGN4PSI5NiIgY3k9IjIyIiByPSIzNCIgZmlsbD0iIzM4YmRmOCIgb3BhY2l0eT0iMC4yOCIvPjxjaXJjbGUgY3g9IjIyIiBjeT0iMTAyIiByPSIzMCIgZmlsbD0iIzYwYTVmYSIgb3BhY2l0eT0iMC4yMiIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC0xMiA1OCA2MCkiPjxwYXRoIGQ9Ik0zMCAzNCBDMzAgMjggMzUgMjQgNDEgMjQgTDY2IDI0IEM3MCAyNCA3MyAyNS41IDc2IDI4LjUgTDk0IDQ3IEM5OCA1MSA5OCA1NyA5NCA2MSBMNjUgOTAgQzYxIDk0IDU1IDk0IDUxIDkwIEwzMyA3MiBDMzEgNjkuNSAzMCA2Ni41IDMwIDYzIFoiIGZpbGw9InVybCgjdGFnQSkiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjQwIiByPSI1LjUiIGZpbGw9IiMyNTYzZWIiLz48L2c+PHBhdGggZD0iTTc0IDM2IEw1MiA2NCBMNjYgNjQgTDU2IDkyIEw4OCA1NyBMNzMgNTcgWiIgZmlsbD0idXJsKCNib2x0QSkiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjcgMjggTDI5IDIyIEwzMSAyOCBMMzcgMzAgTDMxIDMyIEwyOSAzOCBMMjcgMzIgTDIxIDMwIFoiIGZpbGw9IiNmZWYwOGEiLz48L3N2Zz4NCg==" alt="">掌上价</h1><span id="status" role="status">读取中</span></div>
+  <div class="sub"><p id="source">等待导入价格包</p><label class="import">导入本月价格包<input type="file" id="import" accept=".json,application/json"></label></div>
+  <nav id="categories" aria-label="筛选品类" hidden></nav>
+</header>
+<main id="messages" aria-live="polite"></main>
+<footer>
+  <nav id="suggestions" aria-label="型号联想" hidden></nav>
+  <div id="quick" aria-label="快捷查价">
+    <button type="button">1.5匹最便宜</button><button type="button">大3匹红包最高</button><button type="button">1万5以内一拖三</button>
+  </div>
+  <form id="ask">
+    <input id="question" aria-label="查价问题" maxlength="300" placeholder="输入型号或说一句查价…" enterkeyhint="send" autocomplete="off" required>
+    <button type="submit" aria-label="发送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+  </form>
+</footer>
+<script>
+'use strict';
+(function (root, factory) {
+    const api = factory();
+    if (typeof module === 'object' && module.exports)
+        module.exports = api;
+    else
+        root.SearchLexicon = api;
+})(typeof window === 'object' ? window : globalThis, function () {
+    const aliases = [
+        [/^七(?:十五)?s1(?=$|[^a-z\d])/, '75s11'],
+        [/多连机/g, '多联机'], [/单分轮|单轮风/g, '单风轮'], [/双分轮/g, '双风轮'], [/一托([二三四五六七八])/g, '一拖$1'],
+        [/真省点/g, '真省电'], [/尊享佳/g, '尊享家'], [/小兰翼/g, '小蓝翼'], [/能校|能笑/g, '能效'], [/歪机/g, '外机'],
+        [/尺村|尺寸多大|长宽高|多宽|多高|多深/g, '尺寸'], [/几年保|质保/g, '保修'], [/显控/g, '线控'],
+        [/条形码|条码|六九码/g, '69码'], [/国家补贴/g, '国补'], [/干什么用的|啥功能|有什么卖点|配置怎么样|特点|卖点/g, '功能'],
+        [/爱思|艾斯|阿斯|艾丝/g, 's'], [/爱克斯/g, 'x'], [/迷你/g, 'mini'], [/普罗/g, 'pro'], [/麦克斯/g, 'max'],
+        [/幺/g, '1'], [/俩/g, '2'], [/大三匹|大3p/gi, '大3匹'],
+        [/三百八|三八零|三相电|三相|380伏/gi, '380v'], [/两百二|二二零|单相电|两相电|220伏/gi, '220v'],
+        [/一点五|1点5/g, '1.5'], [/一万五|1万5/g, '15000'], [/三千五/g, '3500'],
+        [/四十五/g, '45'], [/五十五/g, '55'], [/六十五/g, '65'], [/七十五/g, '75'], [/八十五/g, '85'], [/九十八/g, '98'],
+        [/一百二十五/g, '125'], [/一百二十/g, '120'], [/一百四十/g, '140'], [/一百六十/g, '160'], [/一百八十/g, '180'], [/一百/g, '100']
+    ];
+    const stopWords = ['帮我', '查一下', '查下', '看看', '问一下', '多少钱', '什么价', '报价', '价格', '是多少', '多少', '有没有', '有吗', '请问', '一下', '一款', '那个', '的'];
+    const letterSounds = { '扣': 'q', '球': 'q', '屁': 'p', '批': 'p', '鸡': 'g', '记': 'g', '阿': 'r', '比': 'b', '艾姆': 'm', '恩': 'n' };
+    const numerals = { '零': '0', '一': '1', '二': '2', '两': '2', '三': '3', '四': '4', '五': '5', '六': '6', '七': '7', '八': '8', '九': '9' };
+    const tvSizes = '32|40|42|43|48|50|55|58|60|65|70|75|77|80|83|85|86|98|100|115|163';
+    const tvStem = '[a-z]\\d{1,2}[a-z]?';
+    function normalize(value) {
+        let text = String(value !== null && value !== void 0 ? value : '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+        for (const [pattern, replacement] of aliases)
+            text = text.replace(pattern, replacement);
+        return text
+            .replace(/(扣|球|屁|批|鸡|记|阿|比|艾姆|恩)(?=[\d一二两三四五六七八九十])/g, sound => letterSounds[sound])
+            .replace(/([a-z]\d{1,4})(艾姆|恩)(?![a-z])/g, (_, prefix, sound) => prefix + letterSounds[sound])
+            .replace(/([a-z])十一/g, (_, letter) => letter + '11')
+            .replace(/([一二两三四五六七八九十百零]+)(?=(?:的)?(?:外机|内机|冷量))/g, word => {
+            const parts = /^(?:([一二两三四五六七八九])百)?(?:([一二两三四五六七八九])?十)?([零一二两三四五六七八九])?$/.exec(word);
+            if (!parts)
+                return word;
+            const [, hundred, ten, one] = parts;
+            return String(Number(numerals[hundred] || 0) * 100 + Number(numerals[ten] || (word.includes('十') ? 1 : 0)) * 10 + Number(numerals[one] || 0));
+        })
+            .replace(/([a-z])([\d一二两三四五六七八九零]*[一二两三四五六七八九零])(?=$|[^a-z\d])/g, (_, letter, digits) => letter + [...digits].map(digit => { var _a; return (_a = numerals[digit]) !== null && _a !== void 0 ? _a : digit; }).join(''))
+            .replace(/([一二两三四五六七八九])(?=匹|p(?![a-z\d]))/g, digit => numerals[digit])
+            .replace(/(\d(?:\.\d+)?)p(?![a-z\d])/g, '$1匹');
+    }
+    function tvQuery(text) {
+        var _a;
+        const matcher = new RegExp('(?:^|[^a-z\\d])(?:(' + tvSizes + ')(?:英寸|寸|吋)?的?(' + tvStem + ')|(' + tvStem + ')的?(' + tvSizes + ')(?:英寸|寸|吋)?)(?![a-z\\d./+-])');
+        const combined = matcher.exec(text);
+        if (combined)
+            return { stem: combined[2] || combined[3], inches: Number(combined[1] || combined[4]) };
+        const stem = (_a = /(?:^|[^a-z\d./+-])([a-z]\d{1,2}[a-z]?)(?![a-z\d./+-])/.exec(text)) === null || _a === void 0 ? void 0 : _a[1];
+        return stem ? { stem } : null;
+    }
+    function tokens(value) {
+        const text = normalize(value);
+        const indexed = text.replace(new RegExp(stopWords.join('|'), 'g'), ' ');
+        const found = indexed.match(/[a-z]+\d+[a-z\d]*|\d+(?:\.\d+)?(?:匹|v|英寸|寸|升|公斤)?|[\p{L}]+/gu) || [];
+        const tv = tvQuery(text);
+        return [...new Set([...found, ...((tv === null || tv === void 0 ? void 0 : tv.inches) ? [tv.stem, String(tv.inches)] : [])])];
+    }
+    function distanceOne(a, b) {
+        if (Math.abs(a.length - b.length) > 1)
+            return false;
+        let i = 0, j = 0, d = 0;
+        while (i < a.length && j < b.length) {
+            if (a[i] === b[j]) {
+                i++;
+                j++;
+                continue;
+            }
+            if (++d > 1)
+                return false;
+            if (a.length > b.length)
+                i++;
+            else if (b.length > a.length)
+                j++;
+            else {
+                i++;
+                j++;
+            }
+        }
+        return d + (i < a.length || j < b.length ? 1 : 0) <= 1;
+    }
+    return { normalize, tokens, tvQuery, distanceOne, stopWords, aliases, letterSounds };
+});
+</script>
+<script>
+'use strict';
+(function (root, factory) {
+    const api = factory();
+    if (typeof module === 'object' && module.exports)
+        module.exports = api;
+    else
+        root.SmartPrice = api;
+})(typeof window === 'object' ? window : globalThis, function () {
+    const lexicon = typeof module === 'object' && module.exports ? require('./search-lexicon.js') : window.SearchLexicon;
+    const digits = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+    const multiHint = '您这套要一拖几？是真省电还是尊享家？知道单风轮、双风轮或冷量档，也可以一起发我。';
+    const sizeHint = '您要查哪个系列？风管机（卡机）、天花机，还是多联机内机？';
+    const noMatch = '表里没找到符合这些条件的型号。您可以放宽预算，或补充系列及配置。';
+    const detailHint = '请先发要查的型号或条件，我查到后就能接着报红包、员工底价和毛利。';
+    const trim = value => String(value !== null && value !== void 0 ? value : '').trim();
+    const number = value => value === '' || value == null || !Number.isFinite(Number(value)) ? null : Number(value);
+    const simplify = value => trim(value).normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+    const modelKey = value => simplify(value).replace(/[‐‑–—−]/g, '-');
+    const prices = (equipmentCost, employeePrice, commission, profit, margin, fullCost, unitCost, equipmentRetail) => Object.entries({ equipmentCost, employeePrice, commission, profit, margin, fullCost, unitCost, equipmentRetail })
+        .reduce((result, [key, value]) => { result[key] = number(value); return result; }, {});
+    const internalLanguage = /成本|批发|供货价|供价|代理|底价|红包|毛利|提成|佣金|特价|一票|折扣|返点|返利|执行|定金|扣点|限价|渠道|元|块钱|[¥￥$€£]/;
+    const safePoint = value => typeof value === 'string' && value.length <= 150 && /[\p{L}\d]/u.test(value) &&
+        !/[\r\n]/.test(value) && !internalLanguage.test(value);
+    const compact = value => trim(value).replace(/\s+/g, ' ');
+    const slotName = { 'central-ac': '中央空调', 'home-ac': '家用空调', 'ice-wash': '冰洗', tv: '电视' };
+    const tvModel = row => row.slot === 'tv' && !row.accessory ? trim(row.model).toLowerCase().match(/^(\d{2,3})([a-z]\d{1,2}[a-z]?)/) : null;
+    const tvMatches = (match, stem) => match && (match[2] === stem || /\d$/.test(stem) && match[2].slice(0, -1) === stem);
+    const deviceCooling = { '1': ['22'], '1.2': ['28'], '1.5': ['35', '36'], '2': ['45', '50', '51'], '2.5': ['56'],
+        '2.8': ['63'], '3': ['71', '72', '75'], '大3': ['71', '72', '75', '80'], '3.2': ['80'], '4': ['100'],
+        '5': ['120'], '6': ['140', '160'], '7': ['180'] };
+    const attrPattern = /外机尺寸|内机尺寸|尺寸|功能|能效|电压|保修|69码|安装费|国补|线控|遥控/;
+    const name = row => [slotName[row.slot], row.category, row.series, row.subtype, row.size && (row.kind === 'package' ? row.size + '档' : row.kind === 'device' ? row.size + '冷量' : row.size), row.drag && '一拖' + row.drag, row.fan, row.model]
+        .filter((value, i, all) => value && all.indexOf(value) === i).join(' ');
+    function fromWorkbook(data) {
+        const units = data.units.map(row => ({
+            kind: 'unit', category: row['大类'], series: row['系列'], model: row['产品型号'], size: row['匹数'],
+            warranty: row['保修时间'], dimensions: [row['内机尺寸长*宽*高mm'], row['外机尺寸长*宽*高mm']].filter(Boolean).join(' / '),
+            position: row['定位'], features: [row['说明'], row['能效'], row['定位']].map(compact).filter(x => x && x !== '-'),
+            attrs: { '说明': row['说明'], '能效': row['能效'], '电压': row['说明'], '内机尺寸': row['内机尺寸长*宽*高mm'], '外机尺寸': row['外机尺寸长*宽*高mm'], '保修时间': row['保修时间'], '定位': row['定位'] },
+            searchTokens: lexicon.tokens(Object.values(row).join(' ')),
+            prices: prices(row['设备成本价'], row['统一零售限价'], row['提成'], row['毛利'], row['毛利率'], null, row['成本价'])
+        }));
+        const packages = data.packages.map(row => ({
+            kind: 'package', category: row.category, series: row.series, subtype: row.subtype, model: row.model,
+            size: row.size, drag: row.drag, fan: row.fan, warranty: (trim(row.feature).match(/(?:保修|质保)\s*(\d+\s*年)/) || [])[1],
+            features: trim(row.feature).split(/\r?\n/).map(compact).filter(x => x && !/[：:]$/.test(x) && !/^售后/.test(x)),
+            attrs: { '完整功能': row.feature, '拖数': row.drag, '风轮': row.fan, '系列': row.series },
+            searchTokens: lexicon.tokens([row.model, row.series, row.category, row.feature, row.size, row.drag, row.fan].join(' ')),
+            components: row.components.map(({ model }) => model),
+            prices: prices(row.equipmentCost, row.retailLimit, row.commission, row.profit, row.margin, row.fullCost, null, row.equipmentRetail)
+        }));
+        const devices = data.devices.map(row => ({
+            kind: 'device', category: compact(row.category), series: row.series, model: row.model, size: row.size,
+            fan: (trim(row.category).match(/[单双]风轮/) || [])[0], dimensions: compact(row.sizeLabel),
+            features: [row.note, row.control].map(compact).filter(Boolean),
+            attrs: { '备注': row.note, '控制方式': row.control, '尺寸': row.sizeLabel },
+            searchTokens: lexicon.tokens([row.model, row.category, row.series, row.note, row.control, row.sizeLabel].join(' ')),
+            prices: prices(row.equipmentCost, row.employeePrice, row.commission)
+        }));
+        return [...units, ...packages, ...devices].map(row => {
+            if (row.kind === 'device' && Number.isFinite(row.prices.employeePrice) && Number.isFinite(row.prices.equipmentCost)) {
+                row.prices.profit = Number((row.prices.employeePrice - row.prices.equipmentCost).toFixed(2));
+                row.prices.margin = row.prices.employeePrice ? row.prices.profit / row.prices.employeePrice : null;
+                row.estimatedProfit = true;
+            }
+            return row;
+        });
+    }
+    function normalize(input) {
+        return lexicon.normalize(input)
+            .replace(/卡机/g, '风管机').replace(/单分轮|单轮风/g, '单风轮').replace(/双分轮/g, '双风轮')
+            .replace(/(?:一|1)[托拖]([二三四五六七八])/g, '一拖$1')
+            .replace(/(?:一|1)[拖托]([2-8])/g, (_, x) => '一拖' + '二三四五六七八'[Number(x) - 2])
+            .replace(/([一二两三四五六七八九\d])匹半/g, (_, x) => { var _a; return ((_a = digits[x]) !== null && _a !== void 0 ? _a : x) + '.5匹'; })
+            .replace(/([一二两三四五六七八九])点([一二两三四五六七八九])匹/g, (_, a, b) => digits[a] + '.' + digits[b] + '匹')
+            .replace(/([一二两三四五六七八九])匹/g, (_, x) => digits[x] + '匹');
+    }
+    function chineseNumber(text) {
+        if (/^\d+(?:\.\d+)?$/.test(text))
+            return Number(text);
+        if (!/[十百千万]/.test(text)) {
+            if (/点/.test(text)) {
+                const [whole, fraction] = text.split('点');
+                return Number(chineseNumber(whole) + '.' + [...fraction].map(x => { var _a; return (_a = digits[x]) !== null && _a !== void 0 ? _a : x; }).join(''));
+            }
+            return /^\d+$/.test(text) ? Number(text) : [...text].reduce((total, char) => { var _a; return total * 10 + ((_a = digits[char]) !== null && _a !== void 0 ? _a : Number(char)); }, 0);
+        }
+        let total = 0, lastUnit = 0, remaining = text;
+        for (const [char, unit] of [['万', 10000], ['千', 1000], ['百', 100], ['十', 10]]) {
+            if (!remaining.includes(char))
+                continue;
+            const [left, right] = remaining.split(char);
+            total += (left ? chineseNumber(left) : 1) * unit;
+            lastUnit = unit;
+            remaining = right;
+        }
+        const last = remaining ? chineseNumber(remaining) : 0;
+        return total + (lastUnit > 10 && /^[一二两三四五六七八九\d]$/.test(remaining) ? last * (lastUnit / 10) : last);
+    }
+    function budgetOf(text) {
+        const amount = '[\\d.零一二两三四五六七八九十百千万点]+';
+        const pattern = new RegExp('(?:(' + amount + ')(?:块钱|块|元)?(?:到|至|~|—|–|-))?(' + amount +
+            ')(?:块钱|块|元)?(以内|以下|左右|以上|之内|之下|之上|上下|预算)?', 'g');
+        for (let m; (m = pattern.exec(text));) {
+            const [whole, first, last, side] = m;
+            if (!first && !side && !/[元块]/.test(whole) && !text.slice(0, m.index).endsWith('预算'))
+                continue;
+            let max = chineseNumber(last), min = first ? chineseNumber(first) : 0;
+            if (!Number.isFinite(min) || !Number.isFinite(max) || max <= 0)
+                continue;
+            if (first && /万$/.test(last) && min < 10 && !/[万千百]/.test(first))
+                min *= 10000;
+            if (first)
+                return { min: Math.min(min, max), max: Math.max(min, max) };
+            if (/以上|之上/.test(side))
+                return { min: max, max: Infinity };
+            if (/左右|上下/.test(side))
+                return { min: max * .85, max: max * 1.15, target: max };
+            return { min: 0, max };
+        }
+        return null;
+    }
+    function ranking(text) {
+        if (/提成最高|提成最多|佣金最高/.test(text))
+            return ['salesCommission', -1, '提成最高'];
+        if (/红包最高|红包最多/.test(text))
+            return ['commission', -1, '红包最高'];
+        if (/毛利率最高/.test(text))
+            return ['margin', -1, '毛利率最高'];
+        if (/毛利最高|最赚钱|利润最高/.test(text))
+            return ['profit', -1, '毛利最高'];
+        if (/保修最久|质保最久|保修最长|质保最长|最长保修/.test(text))
+            return ['warranty', -1, '保修最久'];
+        if (/最贵|最高端|顶配|最高价/.test(text))
+            return ['employeePrice', -1, '价格最高'];
+        if (/最便宜|最低价|便宜的|入门/.test(text))
+            return ['employeePrice', 1, '价格最低'];
+        return null;
+    }
+    function generic(text) {
+        return /^(?:帮我(?:查(?:一下)?|看看))?(?:tcl)?(?:中央空调|多联机|小多联|真省电小多联)(?:套餐)?(?:大概|一般)?(?:多少钱|多少|价格|报价|怎么配|怎么卖|怎么算|有哪几种)?[?？。!！]*$/.test(text);
+    }
+    function comparison(text) {
+        const clean = text.replace(/^(?:帮我)?(?:比较一下|对比一下|查一下|看看)/, '').replace(/(?:这两款)?(?:差多少钱|相差多少钱|差多少(?:钱|元)?|有什么区别|有啥区别|哪个好|怎么选)[?？!！。]*$/, '').replace(/[?？!！。]+$/, '');
+        const parts = clean.split(/对比|比较|vs\.?|与|和/);
+        return parts.length === 2 && parts.every(Boolean) && /对比|比较|vs|差|区别|哪个好|怎么选/.test(text) ? parts : null;
+    }
+    function slotFromText(text) {
+        if (/中央空调|风管机|天花机|多联机|小多联|一拖|风轮/.test(text))
+            return 'central-ac';
+        if (/家用空调|挂机|柜机|挂式|立式|KFR-\d+(?:GW|LW)/i.test(text))
+            return 'home-ac';
+        if (/冰箱|冷柜|冰柜|洗衣机|洗烘|烘干|干衣|冰洗|\d+(?:升|公斤|千克|kg\b)|十字门|法式门/.test(text))
+            return 'ice-wash';
+        if (/电视|智屏|彩电|屏幕|\d+(?:英寸|寸|吋)|mini.?led|回音壁|挂架|支架|底座|附件/.test(text))
+            return 'tv';
+        return null;
+    }
+    function criteria(text, rows) {
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r;
+        const modelTokens = text.match(/[a-z][a-z\d]*(?:[-/.+][a-z\d]+)+/g) || [];
+        const modelText = modelKey(text);
+        const categorySlot = slotFromText(text);
+        const tv = (categorySlot === 'tv' || !categorySlot && !/小蓝翼|真省电|尊享家/.test(text)) && lexicon.tvQuery(text);
+        const code = !/小蓝翼|真省电|尊享家/.test(text) && (text.replace(/(?:220|380)v/g, ' ').match(/[a-z\d]{3,}(?:[-/.+][a-z\d]+)*/g) || [])
+            .find(token => /[a-z]/.test(token) && /\d/.test(token));
+        const seriesToken = tv === null || tv === void 0 ? void 0 : tv.stem;
+        const corrected = seriesToken === 's1h' && !rows.some(row => tvMatches(tvModel(row), seriesToken)) ? 's11' : undefined;
+        let tvCandidates = seriesToken ? rows.filter(row => {
+            const match = tvModel(row);
+            return tvMatches(match, corrected || seriesToken) && (!tv.inches || Number(match[1]) === tv.inches);
+        }) : [];
+        if ((tv === null || tv === void 0 ? void 0 : tv.inches) && tvCandidates.some(row => tvModel(row)[2] === (corrected || seriesToken))) {
+            tvCandidates = tvCandidates.filter(row => tvModel(row)[2] === (corrected || seriesToken));
+        }
+        const exact = rows.filter(row => {
+            const key = modelKey(row.model);
+            if (!key || key.length < 3)
+                return false;
+            const at = modelText.indexOf(key);
+            return modelTokens.includes(key) || at >= 0 &&
+                !/[a-z\d.+_/-]/.test(modelText[at - 1] || '') && !/[a-z\d.+_/-]/.test(modelText[at + key.length] || '');
+        });
+        const strictModels = rows.filter(row => {
+            const key = modelKey(row.model);
+            const at = modelText.indexOf(key);
+            return key && at >= 0 && !/[a-z\d.+_/-]/.test(modelText[at - 1] || '') && !/[a-z\d.+_/-]/.test(modelText[at + key.length] || '');
+        });
+        if (strictModels.length)
+            exact.splice(0, exact.length, ...strictModels);
+        const drag = (_a = text.match(/一拖([二三四五六七八])/)) === null || _a === void 0 ? void 0 : _a[1];
+        const size = (_b = text.match(/(?:^|[^\d.])(大?\d+(?:\.\d+)?)(?:匹|p(?![\da-z]))/)) === null || _b === void 0 ? void 0 : _b[1];
+        const rank = ranking(text);
+        const budget = budgetOf(text);
+        const fan = (_c = text.match(/[单双]风轮/)) === null || _c === void 0 ? void 0 : _c[0];
+        const year = (_d = text.match(/(?:保修|质保)(?:期)?(\d+|[一二两三四五六七八九十]+)年/)) === null || _d === void 0 ? void 0 : _d[1];
+        const features = ['贯流', '新风', '除菌', '超薄'].filter(x => text.includes(x));
+        const dimension = text.match(/(\d{2,4})[×x*](\d{2,4})(?:[×x*](\d{2,4}))?/);
+        const needsDimensions = /尺寸/.test(text);
+        const series = [...new Set(rows.map(x => simplify(x.series).split('(')[0]))]
+            .filter(x => x && x !== '配件' && text.includes(x)).sort((a, b) => b.length - a.length)[0] ||
+            (/尊享/.test(text) ? '尊享家' : /真省电/.test(text) ? '真省电' : /小蓝翼/.test(text) ? '小蓝翼' : undefined);
+        const unit = (_e = text.match(/风管机|天花机|线控器|遥控器/)) === null || _e === void 0 ? void 0 : _e[0];
+        const device = (_f = text.match(/多联机设备|外机|内机/)) === null || _f === void 0 ? void 0 : _f[0];
+        const requestedRole = unit && /内机/.test(text) ? undefined : device;
+        const slot = categorySlot || (device || /真省电|尊享家/.test(text) ? 'central-ac' : null) ||
+            ((_g = rows.find(row => row.slot && !slotName[row.slot] && text.includes(simplify(row.slot)))) === null || _g === void 0 ? void 0 : _g.slot);
+        const inches = Number((_h = text.match(/(\d{2,3})(?:英寸|寸|吋)/i)) === null || _h === void 0 ? void 0 : _h[1]) || Number((_j = text.match(/^(\d{2,3})的[a-z]\d{2}/i)) === null || _j === void 0 ? void 0 : _j[1]) || null;
+        const liters = Number((_k = text.match(/(?:^|[^a-z\d])(\d{2,3})(?:升|l(?![a-z]))/)) === null || _k === void 0 ? void 0 : _k[1]) || null;
+        const kilos = Number((_l = text.match(/(\d+(?:\.\d+)?)(?:公斤|千克|kg(?![a-z]))/)) === null || _l === void 0 ? void 0 : _l[1]) || null;
+        let group = (_m = text.match(/冰箱|冷柜|冰柜|洗衣机|洗烘|烘干机|干衣机|挂机|柜机|回音壁|挂架|支架|底座|附件/)) === null || _m === void 0 ? void 0 : _m[0];
+        if (group)
+            group = group.replace('冰柜', '冷柜').replace('烘干机', '干衣机').replace('支架', '挂架');
+        const attributes = text.match(/十字门|法式门|对开门|一级能效|mini-?led|制冰|双系统|热泵|风冷|净味/g) || [];
+        const voltage = (_o = text.match(/(?:220|380)v/)) === null || _o === void 0 ? void 0 : _o[0];
+        const attributeIntent = !year && !/保修最|一级能效/.test(text) ? (_p = attrPattern.exec(text)) === null || _p === void 0 ? void 0 : _p[0] : undefined;
+        const packageOnly = drag || (fan && !device && !unit && /(?:80|100|120|125|140|160|180)/.test(text)) ||
+            (/多联机|小多联|套餐|尊享/.test(text) && !device && !unit) || (series === '真省电' && !unit && !device && Boolean(drag || rank || budget));
+        const cooling = (packageOnly || fan && !device && !unit) && ((_q = text.match(/(?:^|[^\d.])(80|100|120|125|140|160|180)(?![\d.万千百])/)) === null || _q === void 0 ? void 0 : _q[1]);
+        const deviceSize = (device || unit) && ((_r = text.match(/(?:^|[^\da-z.])(22|28|35|36|45|50|51|56|63|71|72|75|80|90|100|112|120|125|140|160|180|200|224)(?![\da-z.匹万千百])/)) === null || _r === void 0 ? void 0 : _r[1]);
+        const selectedInches = (tv === null || tv === void 0 ? void 0 : tv.inches) || inches;
+        const advanced = Boolean(drag || size || rank || budget || fan || year || features.length || dimension || needsDimensions || inches || liters || kilos || attributes.length || attributeIntent || voltage || seriesToken || code);
+        if (exact.length) {
+            const filtered = exact.filter(x => {
+                var _a;
+                return (!slot || x.slot === slot) && (!drag || x.drag === drag) && (!fan || x.fan === fan) &&
+                    (!cooling || x.size === cooling) && (!unit || x.category === unit) && (!packageOnly || x.kind === 'package') &&
+                    (!device || x.kind === 'device' || x.kind === 'unit') && (!voltage || simplify((_a = x.attrs) === null || _a === void 0 ? void 0 : _a.电压) === voltage) && (!/除菌套餐/.test(text) || x.subtype === '除菌') &&
+                    (!/新风套餐/.test(text) || /新风/.test(x.subtype || ''));
+            });
+            return { candidates: filtered, rank, budget, advanced, exact: true, attributeIntent, slot };
+        }
+        const mappedSize = deviceCooling[size];
+        const correctedModels = modelTokens.length && !exact.length ? rows.filter(row => modelTokens.some(token => token.length >= 6 && lexicon.distanceOne(token, modelKey(row.model)))) : [];
+        if (correctedModels.length === 1)
+            return { candidates: correctedModels, rank, budget, advanced, attributeIntent, corrected: correctedModels[0].model };
+        if (modelTokens.some(x => /^(?:kfr|tmv)/.test(x)))
+            return { candidates: [], rank, budget, advanced, exact: true, slot };
+        if (!seriesToken && !code && /^(?:电视|彩电|冰洗|冰箱)?[a-z][a-z\d._/-]{2,}$/.test(text))
+            return { candidates: [], rank, budget, advanced, slot };
+        const candidates = rows.filter(row => {
+            var _a, _b, _c, _d, _e;
+            const rowSeries = simplify(row.series);
+            const searchable = simplify([row.series, row.category, row.group, row.subtype, row.position, ...(row.features || [])].join(' '));
+            if (slot && row.slot && row.slot !== slot || drag && row.drag !== drag || fan && row.fan !== fan || cooling && row.size !== cooling ||
+                deviceSize && (row.cooling || row.size) !== deviceSize)
+                return false;
+            if (group && (group === '附件' ? !row.accessory : group === '挂架' ? !/挂架|支架/.test(searchable) :
+                group === '洗烘' ? !/洗烘/.test(searchable) : !searchable.includes(group)))
+                return false;
+            if (!group && (!slot || slot === 'tv') && row.accessory)
+                return false;
+            if (selectedInches && ((_a = row.spec) === null || _a === void 0 ? void 0 : _a.inches) !== selectedInches || liters && ((_b = row.spec) === null || _b === void 0 ? void 0 : _b.liters) !== liters || kilos && ((_c = row.spec) === null || _c === void 0 ? void 0 : _c.kilos) !== kilos)
+                return false;
+            const searchableAll = simplify([searchable, ...(row.searchTokens || []), ...Object.values(row.attrs || {})].join(' '));
+            if (attributes.some(item => {
+                const key = item.replace(/门$/, '');
+                if (key === '一级能效')
+                    return !/(?:^|[^\d])1级|一级/.test(searchableAll);
+                if (key === '制冰')
+                    return !searchable.includes(key) || /无制冰|不带制冰|不含制冰/.test(searchable);
+                return !searchableAll.replace(/-/g, '').includes(key.replace(/-/g, ''));
+            }))
+                return false;
+            if (voltage && (((_d = row.attrs) === null || _d === void 0 ? void 0 : _d.电压) ? simplify(row.attrs.电压) !== voltage : !searchableAll.includes(voltage)))
+                return false;
+            if (seriesToken) {
+                if (!tvCandidates.includes(row) && !(code && !tvCandidates.length && !(tv === null || tv === void 0 ? void 0 : tv.inches) && modelKey(row.model).includes(code)))
+                    return false;
+            }
+            if (!seriesToken && code && !modelKey(row.model).includes(code))
+                return false;
+            if (unit && !(row.kind === 'unit' && (row.category === unit || unit === '天花机' && /天花/.test(row.category))))
+                return false;
+            if (requestedRole) {
+                const role = row.role || (row.kind === 'device' && ((_e = row.category.match(/外机|内机/)) === null || _e === void 0 ? void 0 : _e[0]));
+                const unitRole = row.kind === 'unit' && !/多联/.test(text);
+                if (requestedRole === '多联机设备' ? row.kind !== 'device' : role !== requestedRole && !unitRole)
+                    return false;
+            }
+            if (packageOnly && row.kind !== 'package')
+                return false;
+            if (series && !rowSeries.startsWith(series) && !(series === '小蓝翼' && searchable.includes(series)) && !simplify([row.model, ...(row.searchTokens || [])].join(' ')).includes(series))
+                return false;
+            if (size && (row.kind === 'unit' || row.slot === 'home-ac' ? ![size + '匹', '大' + size + '匹'].includes(simplify(row.size)) :
+                row.kind === 'device' ? !(mappedSize === null || mappedSize === void 0 ? void 0 : mappedSize.includes(row.cooling || row.size)) : true))
+                return false;
+            if (year && warranty(row) !== chineseNumber(year))
+                return false;
+            if (features.some(feature => !searchable.includes(feature) && !(feature === '超薄' && searchable.includes('薄嵌'))))
+                return false;
+            if (dimension && !simplify(row.dimensions).replace(/[×*]/g, 'x').includes(dimension.slice(1).filter(Boolean).join('x')))
+                return false;
+            return advanced || series || unit || device || slot;
+        });
+        const crossSize = Boolean(size && !unit && !device && !series && candidates.some(x => x.kind === 'unit') && candidates.some(x => x.kind === 'device'));
+        return { candidates, rank, budget, advanced, crossSize, slot, size, series, group, attributes, attributeIntent, seriesToken, code, corrected, device,
+            wide: Boolean(seriesToken || code || series || device || unit || attributes.length) };
+    }
+    function warranty(row) { var _a; return Number((_a = trim(row.warranty).match(/(\d+)\s*年/)) === null || _a === void 0 ? void 0 : _a[1]) || null; }
+    const rankValue = (row, key) => key === 'warranty' ? warranty(row) : key === 'salesCommission' && row.kind !== 'product' ? row.prices.commission : row.prices[key];
+    function order(rows, rank, budget) {
+        const filtered = budget ? rows.filter(row => {
+            const p = row.prices.employeePrice;
+            return Number.isFinite(p) && p >= budget.min && p <= budget.max;
+        }) : rows;
+        const [key, direction] = rank || ['employeePrice', 1];
+        return filtered.slice().sort((a, b) => {
+            var _a, _b;
+            const av = rankValue(a, key), bv = rankValue(b, key);
+            if (!Number.isFinite(av) || !Number.isFinite(bv))
+                return Number(!Number.isFinite(av)) - Number(!Number.isFinite(bv));
+            if ((budget === null || budget === void 0 ? void 0 : budget.target) && !rank)
+                return Math.abs(av - budget.target) - Math.abs(bv - budget.target) || av - bv;
+            return direction * (av - bv) || ((_a = a.prices.employeePrice) !== null && _a !== void 0 ? _a : Infinity) - ((_b = b.prices.employeePrice) !== null && _b !== void 0 ? _b : Infinity);
+        });
+    }
+    function money(value) { return Number.isFinite(value) ? Number(value.toFixed(2)) + ' 元' : '表内未登记'; }
+    function internal(row) {
+        var _a, _b;
+        const p = row.prices;
+        if (row.kind === 'product') {
+            const basis = Object.values(row.priceBasis || {}).filter(Boolean);
+            const primary = (_a = row.quotes) === null || _a === void 0 ? void 0 : _a[0];
+            const figures = [...((primary === null || primary === void 0 ? void 0 : primary.fields) || []).filter(field => /价|成本|提成|红包|带单|毛利|空间/.test(field.label)), ...basis]
+                .filter((field, i, all) => all.findIndex(other => other.label === field.label && other.cell === field.cell) === i)
+                .map(field => field.label + ' ' + (Number.isFinite(field.value) ? money(field.value) : field.value) +
+                (field.sheet && field.sheet !== (primary === null || primary === void 0 ? void 0 : primary.sheet) ? '（' + field.sheet + '）' : ''));
+            return name(row) + '：' + [...figures, row.warranty && '保修' + row.warranty, row.dimensions && '尺寸 ' + row.dimensions]
+                .filter(Boolean).join('｜') + (primary ? '〔' + primary.sheet + '〕' : '');
+        }
+        const fields = [['设备批发价', p.equipmentCost], ['全包成本', p.fullCost], ['成本价', p.unitCost], ['设备零售限价', p.equipmentRetail], ['员工零售底价', p.employeePrice],
+            [row.estimatedProfit ? '设备参考毛利' : '门店毛利', p.profit], ['红包', p.commission]];
+        const extra = [row.warranty && '保修' + row.warranty, row.dimensions && '尺寸 ' + row.dimensions,
+            Number.isFinite((_b = row.inventory) === null || _b === void 0 ? void 0 : _b.quantity) && '现货 ' + row.inventory.quantity + ' 台'].filter(Boolean);
+        return name(row) + '：' + [...fields.filter(([, value]) => Number.isFinite(value)).map(([label, value]) => label + ' ' + money(value)), ...extra].join('｜');
+    }
+    function points(rows) {
+        var _a;
+        const result = [];
+        for (const row of rows) {
+            for (const point of [...(row.features || []), row.warranty && '整机保修' + row.warranty, row.fan && '外机为' + row.fan, row.drag && '支持一拖' + row.drag,
+                row.size && /匹$/.test(row.size) && '匹数为' + row.size, ((_a = row.spec) === null || _a === void 0 ? void 0 : _a.inches) && '屏幕尺寸为 ' + row.spec.inches + ' 英寸',
+                row.dimensions && '表列尺寸 ' + row.dimensions, row.category && row.category !== slotName[row.slot] && '机型为' + row.category]) {
+                if (safePoint(point) && !result.includes(point))
+                    result.push(point);
+                if (result.length === 3)
+                    return result;
+            }
+        }
+        return result;
+    }
+    function customerCopy(rows) {
+        var _a, _b, _c;
+        const slot = (_a = rows[0]) === null || _a === void 0 ? void 0 : _a.slot;
+        const row = rows[0];
+        const model = rows.length === 1 && /^[A-Za-z0-9][A-Za-z0-9 ./+()_-]{2,64}$/.test(row.model) ? '这款 ' + row.model + '，' : '';
+        if (slot === 'tv' || slot === 'ice-wash') {
+            const request = slot === 'tv' ? '您把观看距离和摆放位置发我，我帮您挑合适的尺寸。' :
+                '您把预留位置的尺寸和使用需求发我，我帮您核一下哪款合适。';
+            const inches = model && Number(((_b = row.spec) === null || _b === void 0 ? void 0 : _b.inches) || ((_c = tvModel(row)) === null || _c === void 0 ? void 0 : _c[1]));
+            const type = slot === 'ice-wash' && model && ['冰箱', '冷柜', '洗衣机', '干衣机', '洗烘套装'].includes(row.group) ? row.group : '';
+            return '您好，我是小周。' + (inches ? model + '是 ' + inches + ' 英寸的电视。' : type ? model + '是' + type + '。' : '') + request;
+        }
+        if (rows.length !== 1)
+            return '您好，我是小周。您这边有几款可以选，方便把安装位置和各房间的大概面积发我吗？我帮您把合适的配置挑出来。';
+        const config = row.drag ? '支持一拖' + row.drag + '。' : /^(?:大)?\d+(?:\.\d+)?匹$/.test(row.size) ? '是 ' + row.size + '。' : '';
+        return '您好，我是小周。' + (model || '这款，') + (config || '我帮您核过型号了。') + '您把安装位置和房间面积发我，我再帮您对一下搭配和安装怎么做。';
+    }
+    function safeCustomer(text) {
+        return typeof text === 'string' && text.startsWith('您好，我是小周。') &&
+            !/成本|批发|供货价|供价|代理价|底价|红包|毛利|提成|佣金|返点|返利|[¥￥$€£]|(?:\d[\d.,]*|[一二两三四五六七八九十百千万]+)\s*(?:元|块钱)/.test(text);
+    }
+    function answer(rows, options = {}) {
+        var _a, _b;
+        const { heading, hint, comparable = rows, comparisonRows } = options;
+        const primary = Object.prototype.hasOwnProperty.call(options, 'primary') ? options.primary : rows[0];
+        const shown = rows.slice(0, options.wide ? 20 : 12);
+        const lines = heading ? [heading] : [];
+        const roleLabel = row => options.device === '外机' ? (row.kind === 'unit' ? '单元机外机信息（整机价）' : '独立外机') : '';
+        if (options.attributeIntent) {
+            const attributeLabel = options.attributeIntent;
+            lines.push('【' + attributeLabel + '直答】');
+            for (const row of shown) {
+                const attrs = row.attrs || {};
+                let value = '原表未登记';
+                const entries = Object.entries(attrs).filter(([, entry]) => trim(entry) && !/^[-—]+$/.test(trim(entry)));
+                const hits = entries.filter(([key, entry]) => attributeLabel === '尺寸' ? /尺寸/.test(key) :
+                    attributeLabel === '功能' ? /功能|卖点|能效|颜色/.test(key) ||
+                        /说明|备注/.test(key) && !internalLanguage.test(entry) && /节能|保鲜|面板|风|制冷|制热|除菌|洗|停机|功率|节水|语音|静音|薄|屏|安装|接口/.test(entry) :
+                        attributeLabel === '能效' ? /能效/.test(key) :
+                            attributeLabel === '电压' ? /电压/.test(key) :
+                                attributeLabel === '保修' ? /保修|质保/.test(key) :
+                                    attributeLabel === '69码' ? /69码|条码/.test(key) : key.includes(attributeLabel));
+                if (hits.length) {
+                    const unique = hits.filter(([, entry], i) => hits.findIndex(([, other]) => String(entry) === String(other)) === i);
+                    value = unique.map(([key, entry]) => {
+                        var _a;
+                        const unit = /尺寸/.test(attributeLabel) && /\d+\s*[x×*]\s*\d+/i.test(entry) && row.slot === 'central-ac' ? ' mm' :
+                            attributeLabel === '尺寸' && ((_a = row.spec) === null || _a === void 0 ? void 0 : _a.inches) === Number(entry) ? ' 英寸' : '';
+                        const amount = /国补|安装费/.test(attributeLabel) && Number.isFinite(entry) ? money(entry) : trim(entry) + unit;
+                        return unique.length > 1 || /国补|安装费|遥控|线控/.test(attributeLabel) ? key + '：' + amount : amount;
+                    }).join('；');
+                    if (attributeLabel === '国补' && unique.every(([key]) => /备案|备注/.test(key))) {
+                        value = '原表未登记补贴后成交价。' + value;
+                    }
+                }
+                else if (attributeLabel === '尺寸' && row.dimensions)
+                    value = row.dimensions;
+                else if (attributeLabel === '保修' && row.warranty)
+                    value = row.warranty;
+                lines.push([row.model, roleLabel(row), value, /尺寸/.test(attributeLabel) ? attrs.电压 : undefined, '价格参考 ' + money(row.prices.employeePrice)].filter(Boolean).join('｜'));
+            }
+        }
+        if (options.crossSize) {
+            lines.push('整机（按员工零售底价排序）', ...shown.filter(x => x.kind === 'unit').map(internal), '多联机内机（单件价，整套需配外机）', ...shown.filter(x => x.kind === 'device').map(internal));
+            const home = shown.filter(x => x.slot === 'home-ac');
+            if (home.length)
+                lines.push('家用空调（按原表零售价）', ...home.map(internal));
+        }
+        else if (options.wide && rows.length >= 4 && !options.attributeIntent && !options.heading) {
+            lines.push(...shown.map(row => {
+                var _a, _b, _c;
+                const fields = [(_a = row.priceBasis) === null || _a === void 0 ? void 0 : _a.employeePrice, (_b = row.priceBasis) === null || _b === void 0 ? void 0 : _b.equipmentCost].filter(Boolean)
+                    .map(field => field.label + ' ' + money(field.value));
+                if (row.kind !== 'product')
+                    fields.push('员工零售底价 ' + money(row.prices.employeePrice));
+                const specs = ((_c = row.spec) === null || _c === void 0 ? void 0 : _c.inches) ? row.spec.inches + ' 英寸' : [row.category, row.cooling && row.kind === 'device' ? row.cooling + ' 档' : row.size,
+                    row.warranty && '保修' + row.warranty].filter(Boolean).join(' ');
+                return [row.model, roleLabel(row), specs, fields.join('｜')].filter(Boolean).join('｜');
+            }));
+        }
+        else
+            lines.push(...shown.map(internal));
+        if (options.wide && rows.length > 1)
+            lines.push('共 ' + rows.length + ' 款，显示 ' + shown.length + ' 款。');
+        else if (rows.length > shown.length)
+            lines.push('另有 ' + (rows.length - shown.length) + ' 款，可补条件缩小范围。');
+        if (comparisonRows) {
+            const [a, b] = comparisonRows;
+            const fields = [['员工零售底价', 'employeePrice'], ['设备批发价', 'equipmentCost'], ['红包', 'commission'], ['毛利', 'profit']];
+            for (const [label, key] of fields) {
+                const left = a.prices[key], right = b.prices[key];
+                const leftBasis = (_a = a.priceBasis) === null || _a === void 0 ? void 0 : _a[key], rightBasis = (_b = b.priceBasis) === null || _b === void 0 ? void 0 : _b[key];
+                const sourceLabel = leftBasis || rightBasis ? ((leftBasis === null || leftBasis === void 0 ? void 0 : leftBasis.label) || (rightBasis === null || rightBasis === void 0 ? void 0 : rightBasis.label)) : label;
+                if ((leftBasis === null || leftBasis === void 0 ? void 0 : leftBasis.label) !== (rightBasis === null || rightBasis === void 0 ? void 0 : rightBasis.label) && (a.kind === 'product' || b.kind === 'product'))
+                    lines.push(label + '差：两款原表价目口径不同，请分别看上面的原价目。');
+                else if (!Number.isFinite(left) || !Number.isFinite(right))
+                    lines.push(sourceLabel + '差：表内资料不足。');
+                else if (left === right)
+                    lines.push(sourceLabel + '差：相同。');
+                else
+                    lines.push(sourceLabel + '差：第 ' + (left > right ? 1 : 2) + ' 款高 ' + money(Math.abs(left - right)) + '。');
+            }
+            lines.push('保修：第 1 款 ' + (a.warranty || '未登记') + '，第 2 款 ' + (b.warranty || '未登记') + '。');
+            lines.push('配置：' + [a, b].map((row, i) => '第 ' + (i + 1) + ' 款 ' + [row.category, row.fan, row.dimensions, ...(row.features || []).filter(safePoint).slice(0, 2)].filter(Boolean).join('／')).join('；') + '。');
+        }
+        if (hint)
+            lines.push(hint);
+        const selling = points(rows);
+        if (selling.length === 1 || selling.length === 2)
+            selling.push('原表未登记更多可核实卖点，可按型号再核对。');
+        return { smart: true, matches: shown, primary, inventoryModel: !comparisonRows && (primary === null || primary === void 0 ? void 0 : primary.kind) !== 'product' ? primary === null || primary === void 0 ? void 0 : primary.model : undefined, contextRows: comparable, internalText: '【周总内部价（仅您看）】\n' + lines.join('\n'),
+            coreSellingPoints: '【3 条核心卖点】\n' + (selling.length ? selling.map((x, i) => (i + 1) + '. ' + x).join('\n') : '表内暂无可核实的卖点。'),
+            customerText: customerCopy(comparisonRows ? rows : primary && heading ? [primary] : rows),
+            hint, diagnostics: { inventoryStatus: 'skipped', inventoryMs: 0 } };
+    }
+    function followup(text, context) {
+        var _a;
+        const attribute = ((_a = /^(?:它|这个|这款|那款|再问一下|有没有|有没有什么|有|是|几级|什么|单问|产品)*(功能|尺寸|外机尺寸|内机尺寸|能效|电压|保修|69码|国补|安装费|线控|遥控|红包|提成|底价|毛利)(?:是什么|怎么样|几年|后|价格|价|多少钱|多少|呢|吗)*[?？。!！]*$/.exec(text)) === null || _a === void 0 ? void 0 : _a[1]) ||
+            (/^(?:是)?(?:220|380)v(?:吗|的)?[?？。!！]*$/.test(text) && (context === null || context === void 0 ? void 0 : context.primary) ? '电压' : undefined);
+        if (attribute) {
+            if (!(context === null || context === void 0 ? void 0 : context.primary))
+                return { smart: true, message: /红包|提成|底价|毛利/.test(attribute) ? detailHint :
+                        '请先说一下型号，比如 75S11 或 C10M，再问它的功能或尺寸。' };
+            if (/红包|提成|底价|毛利/.test(attribute))
+                return internalFollowup(attribute === '底价' ? '员工底价' : attribute, context.primary);
+            const row = context.primary;
+            const result = answer([row], { primary: row, attributeIntent: attribute });
+            return { smart: true, message: result.internalText + '\n' + result.coreSellingPoints + '\n' + result.customerText, detail: result, keepContext: true };
+        }
+        const extra = /^(?:那|那么|就)?(?:刚才|上一轮|上面|方才)?(?:的)?(?:第([一二两三四五六七八九十\d]+)(?:款|个)|(?:最贵|最便宜|红包最高|提成最高|毛利最高|保修最久|顶配)的?(?:那)?(?:款|个)?)(?:详细说说|详细|讲讲|看看|呢|怎么样|多少钱|说说)?[?？!！。]*$/.exec(text);
+        const detail = /^(?:那[，,]?)?(?:(?:这|那)(?:一|个|款|套|型号)*的?[，,]?)?(?:(?:帮我)?查(?:一下)?)?(?:提成|佣金|红包|员工(?:零售)?底价|(?:门店)?毛利(?:率)?)(?:(?:[、和及,，]|或)?(?:提成|佣金|红包|员工(?:零售)?底价|(?:门店)?毛利(?:率)?))*(?:有?多少(?:钱|个点)?|几个点|几块|呢|是多少)?[?？!！。啊吗呢]*$/.test(text);
+        if (!extra && !detail)
+            return null;
+        if (!(context === null || context === void 0 ? void 0 : context.primary))
+            return extra && !extra[1] && !/^(?:那|刚才|上一轮|上面|方才)/.test(text) ? null : { smart: true, message: detailHint };
+        if (extra) {
+            const row = extra[1] ? context.shown[Math.max(0, chineseNumber(extra[1]) - 1)] : order(context.rows, ranking(text))[0];
+            return row ? answer([row], { comparable: context.rows }) : { smart: true, message: '上一轮没有这款，您可以换个序号。' };
+        }
+        return internalFollowup(text, context.primary);
+    }
+    function internalFollowup(text, row) {
+        var _a;
+        const p = row.prices;
+        const fields = [];
+        if (row.kind === 'product') {
+            for (const [pattern, key, label] of [[/红包/, 'commission', '红包'], [/提成|佣金/, 'salesCommission', '销售提成'],
+                [/员工/, 'employeePrice', '零售价'], [/毛利率/, 'margin', '毛利率'], [/毛利(?!率)/, 'profit', '毛利']]) {
+                if (!pattern.test(text))
+                    continue;
+                const field = (_a = row.priceBasis) === null || _a === void 0 ? void 0 : _a[key];
+                fields.push(field ? field.label + ' ' + (Number.isFinite(field.value) ? money(field.value) : field.value) + '（' + field.sheet + '）' : label + '：表内未登记');
+            }
+            return { smart: true, message: '【周总内部价（仅您看）】\n' + row.model + '\n' + fields.join('｜'), keepContext: true };
+        }
+        if (/提成|佣金|红包/.test(text))
+            fields.push('红包（提成） ' + money(p.commission));
+        if (/员工/.test(text))
+            fields.push('员工零售底价 ' + money(p.employeePrice));
+        if (/毛利/.test(text.replace(/毛利率/g, '')))
+            fields.push((row.estimatedProfit ? '设备参考毛利 ' : '毛利 ') + money(p.profit));
+        if (/毛利率/.test(text))
+            fields.push('毛利率 ' + (Number.isFinite(p.margin) ? Number((p.margin * 100).toFixed(2)) + '%' : '表内未登记'));
+        return { smart: true, message: '【周总内部价（仅您看）】\n' + row.model + '\n' + fields.join('｜'), keepContext: true };
+    }
+    function lookup(input, rows, context) {
+        var _a, _b;
+        const text = normalize(input);
+        const next = followup(text, context);
+        if (next)
+            return next;
+        if (generic(text))
+            return { smart: true, message: multiHint };
+        if (/^(?:(?:帮我)?查(?:一下)?|看看)?(?:tcl)?空调(?:的)?(?:大概)?(?:多少钱|价格|报价|有哪些)?[?？。!！]*$/.test(text)) {
+            return { smart: true, message: '您想查家用挂机、柜机，还是中央空调的风管机、天花机或多联机？有型号也可以直接发我。' };
+        }
+        const compare = comparison(text);
+        if (compare) {
+            const sharedSize = (_a = text.match(/大?\d+(?:\.\d+)?匹/)) === null || _a === void 0 ? void 0 : _a[0];
+            const sharedDrag = (_b = text.match(/一拖[二三四五六七八]/)) === null || _b === void 0 ? void 0 : _b[0];
+            const selected = compare.map(part => {
+                const ownSize = /匹/.test(part), ownDrag = /一拖/.test(part);
+                const base = criteria(part, rows);
+                const using = !base.exact && sharedSize && !ownSize ? criteria(part + sharedSize, rows) :
+                    !base.exact && sharedDrag && !ownDrag ? criteria(part + sharedDrag, rows) : base;
+                const byModel = using.candidates.filter(row => simplify(row.model) === simplify(part));
+                return order(byModel.length ? byModel : using.candidates, using.rank, using.budget);
+            });
+            if (selected.some(x => !x.length))
+                return { smart: true, noMatch: true, message: '有一款没对上价表。请把两款完整型号、匹数或拖数发我。' };
+            if (selected.some(x => x.length !== 1))
+                return { smart: true, message: '其中一款有多个配置，请补充型号、匹数或风轮。\n' + selected.map((group, i) => '第 ' + (i + 1) + ' 款候选：' + group.slice(0, 4).map(name).join('、')).join('\n') };
+            const pair = selected.map(x => x[0]);
+            return answer(pair, { comparisonRows: pair, hint: '接着问“红包多少”默认报第 1 款；也可以说“第二款”。' });
+        }
+        const c = criteria(text, rows);
+        let ordered = order(c.candidates, c.rank, c.budget);
+        if (!ordered.length) {
+            if (c.code && /^af\d{2,3}$/.test(c.code)) {
+                const stem = c.code.slice(0, -1);
+                const suggestions = rows.filter(row => simplify(row.model).includes(stem)).slice(0, 12);
+                if (suggestions.length)
+                    return { smart: true, message: '本月价格表里没有「' + input + '」。可参考相近的 ' + stem.toUpperCase() + ' 型号：' + suggestions.map(row => row.model).join('、') + '。', suggestionRows: suggestions };
+            }
+            if (c.seriesToken) {
+                const codes = [...new Set(rows.map(row => { var _a; return (_a = tvModel(row)) === null || _a === void 0 ? void 0 : _a[2]; }).filter(Boolean))];
+                const wanted = c.seriesToken.toLowerCase();
+                const near = codes.filter(code => code[0] === wanted[0] && lexicon.distanceOne(code, wanted) && code !== wanted)
+                    .sort((a, b) => Number(b.slice(0, -1) === wanted.slice(0, -1)) - Number(a.slice(0, -1) === wanted.slice(0, -1)) || a.localeCompare(b)).slice(0, 2);
+                const groups = near.map(code => rows.filter(row => { var _a; return ((_a = tvModel(row)) === null || _a === void 0 ? void 0 : _a[2]) === code; }).sort((a, b) => { var _a, _b; return ((_a = a.spec) === null || _a === void 0 ? void 0 : _a.inches) - ((_b = b.spec) === null || _b === void 0 ? void 0 : _b.inches); }));
+                const suggestions = [].concat(...groups).slice(0, 16);
+                const labels = near.map((code, i) => code.toUpperCase() + '（' + [...new Set(groups[i].map(row => tvModel(row)[1]))].join('/') + ' 寸）');
+                if (suggestions.length && !codes.some(code => code === wanted || /\d$/.test(wanted) && code.slice(0, -1) === wanted))
+                    return { smart: true, message: '本月价格表里没有「' + input + '」。最接近的表内系列：' + labels.join('、') + '。可选型号：' + suggestions.map(row => row.model).join('、') + '。', suggestionRows: suggestions };
+            }
+            if (c.code && !c.budget && !c.rank) {
+                const code = c.code;
+                const suggestions = rows.filter(row => (!c.slot || row.slot === c.slot) && modelKey(row.model).split(/[^a-z\d]+/).some(part => part.startsWith(code[0]) && [code.length - 1, code.length, code.length + 1].some(length => part.length >= length && lexicon.distanceOne(part.slice(0, length), code)))).slice(0, 8);
+                if (suggestions.length && !rows.some(row => modelKey(row.model).includes(code))) {
+                    return { smart: true, message: '本月价格表里没有「' + input + '」。相近表内型号：' + suggestions.map(row => row.model).join('、') + '。', suggestionRows: suggestions };
+                }
+            }
+            const slot = c.slot || (c.seriesToken ? 'tv' : rows.length && rows.every(row => row.slot === rows[0].slot) ? rows[0].slot : undefined);
+            const prompt = slot === 'tv' ? '可以补充尺寸或系列，例如“75的S11”或“C10M”。' : slot === 'ice-wash' ? '可以补充型号头或门体，例如“R645”“G100”或“十字门”。' : slot === 'home-ac' ? '可以补充挂机或柜机的匹数和型号。' : slot === 'central-ac' ? '可以补充匹数、拖数、风管机或内机配置。' : '';
+            return { smart: true, noMatch: true, message: noMatch + (prompt ? ' ' + prompt : '') };
+        }
+        if (c.rank && !ordered.some(row => Number.isFinite(rankValue(row, c.rank[0])))) {
+            return { smart: true, message: '符合条件的机型在原表里没有可用于「' + c.rank[2] + '」的记录。您可以补充型号查看表内已有价目。' };
+        }
+        if (!c.slot && !c.exact && !c.size && !c.series && c.rank && new Set(ordered.map(row => row.slot).filter(Boolean)).size > 1) {
+            const representatives = [];
+            for (const row of ordered)
+                if (!representatives.some(item => item.slot === row.slot))
+                    representatives.push(row);
+            ordered = representatives;
+        }
+        if (c.wide && !c.rank && !c.budget && !c.crossSize) {
+            const measurement = row => { var _a, _b; return Number(((_a = row.spec) === null || _a === void 0 ? void 0 : _a.inches) || ((_b = tvModel(row)) === null || _b === void 0 ? void 0 : _b[1]) || row.cooling) || Infinity; };
+            ordered.sort((a, b) => measurement(a) - measurement(b));
+        }
+        const commonUnits = c.crossSize ? ordered.filter(x => x.kind === 'unit') : ordered;
+        if (c.crossSize) {
+            const home = ordered.filter(x => x.slot === 'home-ac');
+            const devices = ordered.filter(x => x.kind === 'device');
+            ordered = [...commonUnits.slice(0, home.length ? 5 : 6), ...devices.slice(0, home.length ? 3 : 6),
+                ...home.slice(0, 4), ...commonUnits.slice(home.length ? 5 : 6), ...devices.slice(home.length ? 3 : 6), ...home.slice(4)];
+        }
+        const lead = commonUnits[0];
+        const primary = c.rank || c.crossSize || c.budget || ordered.length === 1 ? lead : undefined;
+        let heading;
+        if (c.rank && Number.isFinite(rankValue(lead, c.rank[0]))) {
+            heading = (c.crossSize ? '整机' : '') + c.rank[2] + '优先看第 1 款，同档对比见下方。';
+        }
+        if (c.budget) {
+            const range = c.budget.target ? money(c.budget.target) + '左右（±15%）' :
+                !Number.isFinite(c.budget.max) ? money(c.budget.min) + '以上' :
+                    c.budget.min ? money(c.budget.min) + '至 ' + money(c.budget.max) : money(c.budget.max) + '以内';
+            const label = lead.kind === 'product' ? '原表零售价目' : '员工零售底价';
+            heading = [heading, '按' + label + '筛选 ' + range + '。'].filter(Boolean).join('\n');
+        }
+        const hint = c.crossSize ? sizeHint : ordered.length > 1 ?
+            (c.slot === 'central-ac' ? '可补充系列或风轮，也可以问“第一款详细说说”。' :
+                c.slot ? '可补充型号或规格，也可以问“第二款呢”。' : '可指定要查的品类，也可以问“第二款呢”。') : undefined;
+        if (c.corrected)
+            heading = ['已按相近型号或系列「' + c.corrected.toUpperCase() + '」为您匹配。', heading].filter(Boolean).join('\n');
+        return answer(ordered, { primary, heading, hint, attributeIntent: c.attributeIntent, wide: c.wide, device: c.device,
+            crossSize: c.crossSize, comparable: ordered });
+    }
+    function contextOf(result, expires) {
+        var _a;
+        return ((_a = result === null || result === void 0 ? void 0 : result.matches) === null || _a === void 0 ? void 0 : _a.length) ? { primary: result.primary || result.matches[0], shown: result.matches, rows: result.contextRows || result.matches, expires } : null;
+    }
+    function useFor(text, context) {
+        const q = normalize(text);
+        if (followup(q, context) || attrPattern.test(q) || lexicon.tvQuery(q) || /[a-z]\d{2}|\d{2,3}(?:gw|lw)|外机|内机|(?:220|380)v|尊享家|真省电|小蓝翼/i.test(q))
+            return true;
+        if (/(?:kfr|tmv|r\d{3}|\b\d{2,3}[a-z]\d|q\d{2,4}|wmb|std)/i.test(q))
+            return true;
+        if (comparison(q) || ranking(q) || budgetOf(q) || /(?:保修|质保)(?:期)?(?:\d+|[一二三四五六七八九十]+)年|超薄|尺寸|[^a-z]\d+[×x*]\d+/.test(q))
+            return true;
+        if (/^(?:那|刚才|上一轮|第|最贵|最便宜)/.test(q) && followup(q, context))
+            return true;
+        if (/一拖[二三四五六七八]/.test(q) && !/真省电|尊享|tmv/.test(q))
+            return true;
+        if (/^(?:刚才|上一轮|上面|那)?第[一二两三四五六七八九十\d]+(?:款|个)/.test(q))
+            return true;
+        if (/^(?:(?:帮我)?查(?:一下)?|看看)?(?:大?\d+(?:\.\d+)?匹|一拖[二三四五六七八])(?:的)?(?:大概)?(?:多少钱|多少|价格|价钱|报价|有哪些|哪几款)?[?？!！。]*$/.test(q))
+            return true;
+        return /(?:贯流|新风|除菌|单风轮|双风轮|冰箱|冷柜|洗衣机|洗烘|电视|智屏|挂机|柜机|附件)/.test(q) || /(?:风管机|天花机|多联机|家用空调)/.test(q);
+    }
+    function detail(row) {
+        const result = answer([row], { attributeIntent: '功能' });
+        const specs = Object.entries(row.attrs || {}).filter(([key, value]) => /^(?:内机尺寸|外机尺寸|机器尺寸.*|尺寸|能效|产品能效|电压|保修时间|产品颜色|产品69码|内机69码|外机69码|69码|安装费|遥控\/线控|国补后|国补价|国补备案价)$/.test(key) && trim(value) && trim(value) !== '-');
+        if (specs.length)
+            result.internalText += '\n【原表参数】\n' + specs.map(([key, value]) => key + '：' + value).join('\n');
+        return result;
+    }
+    return { fromWorkbook, lookup, contextOf, useFor, safeCustomer, internal, detail };
+});
+</script>
+<script>
+'use strict';
+(() => {
+    const $ = id => document.getElementById(id);
+    const messages = $('messages');
+    const embedded = $('embedded-pack');
+    let pack, context, database, selectedSlot;
+    const categories = $('categories');
+    const suggestions = $('suggestions');
+    const questionInput = $('question');
+    const labels = { 'tv': '电视', 'home-ac': '家用空调', 'central-ac': '中央空调', 'ice-wash': '冰洗' };
+    const prompts = { 'tv': ['电视最便宜', '65英寸电视'], 'home-ac': ['1.5匹挂机', '家用空调最便宜'],
+        'central-ac': ['1.5匹最便宜', '大3匹红包最高', '1万5以内一拖三'], 'ice-wash': ['冰箱最便宜', '洗衣机最便宜', '冷柜最便宜'] };
+    const CONTEXT_MS = 600000;
+    function replaceChildren(node, ...children) {
+        node.textContent = '';
+        for (const child of children)
+            node.appendChild(child);
+    }
+    function clearSuggestions() {
+        suggestions.hidden = true;
+        replaceChildren(suggestions);
+    }
+    function finishQuery() {
+        questionInput.value = '';
+        clearSuggestions();
+    }
+    function queryError(error) {
+        bubble('这次查询没有正常完成，请再试一次。');
+        messages.scrollTop = messages.scrollHeight;
+        console.error('查询失败', (error === null || error === void 0 ? void 0 : error.name) || 'Error');
+    }
+    function guardedQuery(action) {
+        try {
+            action();
+        }
+        catch (error) {
+            queryError(error);
+        }
+        finally {
+            finishQuery();
+        }
+    }
+    function db() {
+        if (!database)
+            database = new Promise((resolve, reject) => {
+                const open = indexedDB.open('xiaozhou-offline-price', 1);
+                open.onupgradeneeded = () => open.result.createObjectStore('catalog');
+                open.onsuccess = () => resolve(open.result);
+                open.onerror = () => reject(open.error);
+            });
+        return database;
+    }
+    async function stored(value) {
+        const conn = await db();
+        return new Promise((resolve, reject) => {
+            const tx = conn.transaction('catalog', value ? 'readwrite' : 'readonly');
+            const store = tx.objectStore('catalog');
+            const request = value ? store.put(value, 'current') : store.get('current');
+            tx.oncomplete = () => resolve(request.result);
+            tx.onabort = () => reject(tx.error);
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+    const valid = value => (value === null || value === void 0 ? void 0 : value.format) === 'xiaozhou-pricepack' && value.version === 1 &&
+        typeof value.name === 'string' && value.name.length > 0 && value.name.length <= 240 &&
+        Array.isArray(value.rows) && value.rows.length > 0 && value.rows.length < 20000 && value.rows.every(row => row && ['unit', 'package', 'device', 'product'].includes(row.kind) && typeof row.model === 'string' && row.model.length <= 150 &&
+        typeof row.category === 'string' && row.prices && typeof row.prices === 'object' &&
+        Object.values(row.prices).every(price => price === null || Number.isFinite(price)) &&
+        Array.isArray(row.features) && row.features.every(feature => typeof feature === 'string'));
+    function bubble(text, mine = false) {
+        const p = document.createElement('p');
+        p.className = 'message' + (mine ? ' mine' : '');
+        p.textContent = text;
+        messages.append(p);
+        return p;
+    }
+    function activate(value) {
+        if (!valid(value))
+            throw new Error('价格包格式不对');
+        pack = value;
+        context = null;
+        const available = Object.keys(value.slots || {});
+        const slots = [...Object.keys(labels).filter(slot => available.includes(slot)), ...available.filter(slot => !labels[slot])];
+        const title = slot => { var _a; return ((_a = value.slots[slot]) === null || _a === void 0 ? void 0 : _a.label) || labels[slot] || slot; };
+        $('source').textContent = (slots.length ? slots.map(title).join(' + ') + ' · ' : '') + '共 ' + value.rows.length + ' 款';
+        replaceChildren(categories);
+        for (const slot of ['', ...slots]) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.slot = slot;
+            button.textContent = slot ? title(slot) : '全部';
+            categories.append(button);
+        }
+        categories.hidden = slots.length === 0;
+        selectSlot('');
+        $('status').textContent = '离线就绪';
+        $('status').classList.add('ready');
+    }
+    function selectSlot(slot) {
+        selectedSlot = slot;
+        for (const button of categories.children)
+            button.setAttribute('aria-pressed', String(button.dataset.slot === slot));
+        const choices = slot ? prompts[slot] || ['最便宜的多少钱'] : prompts['central-ac'];
+        const buttons = choices.map(query => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = query;
+            return button;
+        });
+        replaceChildren($('quick'), ...buttons);
+        clearSuggestions();
+    }
+    function section(article, label, body) {
+        const node = document.createElement('section');
+        const h = document.createElement('h2');
+        const p = document.createElement('p');
+        h.textContent = label;
+        p.textContent = body;
+        node.append(h, p);
+        article.append(node);
+        return node;
+    }
+    async function copyText(text) {
+        var _a;
+        if ((_a = navigator.clipboard) === null || _a === void 0 ? void 0 : _a.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+            catch (_b) { }
+        }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.readOnly = true;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        try {
+            if (!document.execCommand('copy'))
+                throw new Error('复制不可用');
+        }
+        finally {
+            area.remove();
+        }
+    }
+    function renderArticle(result, elapsed) {
+        const article = document.createElement('article');
+        article.dataset.lookupMs = elapsed.toFixed(2);
+        section(article, '周总内部价 · 仅您看', result.internalText.split('\n').slice(1).join('\n'));
+        if (result.matches.length > 1)
+            addModelButtons(article, result.matches);
+        section(article, '3 条核心卖点', result.coreSellingPoints.split('\n').slice(1).join('\n'));
+        const client = section(article, '小周客户话术', result.customerText);
+        if (SmartPrice.safeCustomer(result.customerText)) {
+            const button = document.createElement('button');
+            button.className = 'copy';
+            button.textContent = '一键复制小周话术';
+            button.onclick = async () => {
+                try {
+                    if (!SmartPrice.safeCustomer(result.customerText))
+                        return;
+                    await copyText(result.customerText);
+                    button.textContent = '已复制小周话术';
+                }
+                catch (_a) {
+                    button.textContent = '请长按上方话术复制';
+                }
+            };
+            client.append(button);
+        }
+        return article;
+    }
+    function addModelButtons(parent, rows) {
+        const list = document.createElement('div');
+        list.className = 'model-list';
+        list.setAttribute('aria-label', '点型号看详情');
+        for (const row of rows) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'suggestion-result';
+            button.textContent = row.model;
+            button.onclick = () => guardedQuery(() => {
+                const started = performance.now();
+                const result = SmartPrice.detail(row);
+                const before = bubble(row.model, true);
+                context = SmartPrice.contextOf(result, Date.now() + CONTEXT_MS);
+                messages.append(renderArticle(result, performance.now() - started));
+                messages.scrollTop += before.getBoundingClientRect().top - messages.getBoundingClientRect().top - 14;
+            });
+            list.append(button);
+        }
+        parent.append(list);
+    }
+    function selectedRows() { return selectedSlot ? pack.rows.filter(row => row.slot === selectedSlot) : pack.rows; }
+    function lookupRows(text) {
+        var _a, _b, _c;
+        const local = SmartPrice.lookup(text, selectedRows(), context);
+        if (!selectedSlot || !(local.noMatch || ((_a = local.suggestionRows) === null || _a === void 0 ? void 0 : _a.length)))
+            return { result: local };
+        const all = SmartPrice.lookup(text, pack.rows, context);
+        const found = all.matches || all.suggestionRows || [];
+        const slots = [...new Set(found.map(row => row.slot).filter(slot => slot && slot !== selectedSlot))];
+        if (!slots.length || (!((_b = all.matches) === null || _b === void 0 ? void 0 : _b.length) && ((_c = local.suggestionRows) === null || _c === void 0 ? void 0 : _c.length)))
+            return { result: local };
+        const title = slot => { var _a, _b; return ((_b = (_a = pack.slots) === null || _a === void 0 ? void 0 : _a[slot]) === null || _b === void 0 ? void 0 : _b.label) || labels[slot] || slot; };
+        const notice = '当前筛选在「' + title(selectedSlot) + '」，已自动从「' + slots.map(title).join(' / ') + '」为您找到：';
+        return { result: all, notice };
+    }
+    function ask(text) {
+        guardedQuery(() => {
+            var _a;
+            const raw = String(text !== null && text !== void 0 ? text : '').trim();
+            if (!raw)
+                return;
+            const question = bubble(raw, true);
+            if (!window.SearchLexicon || !window.SmartPrice)
+                throw new Error('搜索组件尚未就绪');
+            if (!pack) {
+                bubble('请先导入本月价格包。');
+                messages.scrollTop = messages.scrollHeight;
+                return;
+            }
+            const started = performance.now();
+            if ((context === null || context === void 0 ? void 0 : context.expires) <= Date.now())
+                context = null;
+            const { result, notice } = lookupRows(raw);
+            const elapsed = performance.now() - started;
+            if (notice)
+                bubble(notice);
+            if (result.detail) {
+                messages.append(renderArticle(result.detail, elapsed));
+            }
+            else if (result.message) {
+                bubble(result.message);
+                if ((_a = result.suggestionRows) === null || _a === void 0 ? void 0 : _a.length)
+                    addModelButtons(messages, result.suggestionRows);
+                if (!result.keepContext)
+                    context = null;
+            }
+            else {
+                context = SmartPrice.contextOf(result, Date.now() + CONTEXT_MS);
+                messages.append(renderArticle(result, elapsed));
+            }
+            messages.scrollTop += question.getBoundingClientRect().top - messages.getBoundingClientRect().top - 14;
+        });
+    }
+    $('ask').onsubmit = event => {
+        event.preventDefault();
+        ask(questionInput.value);
+    };
+    function rankSuggestions(query, rows) {
+        var _a, _b;
+        const ranked = [[], [], []];
+        for (const row of rows) {
+            const model = SearchLexicon.normalize(row.model);
+            const series = SearchLexicon.normalize(row.series);
+            if (model.startsWith(query) || model.replace(/^\d{2,3}(?=[a-z])/, '').startsWith(query) || series.startsWith(query))
+                ranked[0].push(row);
+            else if (model.includes(query) || series.includes(query) || row.cooling === query ||
+                String(((_a = row.attrs) === null || _a === void 0 ? void 0 : _a.电压) || '').toLowerCase().startsWith(query))
+                ranked[1].push(row);
+            else if ((_b = row.searchTokens) === null || _b === void 0 ? void 0 : _b.some(token => String(token).startsWith(query)))
+                ranked[2].push(row);
+        }
+        return [].concat(...ranked);
+    }
+    questionInput.oninput = event => {
+        try {
+            if (!pack || !window.SearchLexicon)
+                return clearSuggestions();
+            const query = SearchLexicon.normalize(event.target.value);
+            if (query.length < 2)
+                return clearSuggestions();
+            const local = rankSuggestions(query, selectedRows());
+            const matches = local.length || !selectedSlot ? local : rankSuggestions(query, pack.rows);
+            const seen = new Set();
+            const buttons = [];
+            for (const row of matches) {
+                if (seen.has(row.model))
+                    continue;
+                seen.add(row.model);
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = row.model;
+                button.onclick = () => ask(row.model);
+                buttons.push(button);
+                if (buttons.length === 8)
+                    break;
+            }
+            replaceChildren(suggestions, ...buttons);
+            suggestions.hidden = buttons.length === 0;
+        }
+        catch (error) {
+            clearSuggestions();
+            console.error('联想失败', (error === null || error === void 0 ? void 0 : error.name) || 'Error');
+        }
+    };
+    $('quick').onclick = event => { if (event.target.tagName === 'BUTTON')
+        ask(event.target.textContent); };
+    categories.onclick = event => { try {
+        if (event.target.tagName === 'BUTTON')
+            selectSlot(event.target.dataset.slot);
+    }
+    catch (error) {
+        bubble('品类切换暂时不可用，请再试一次。');
+        console.error('切换失败', (error === null || error === void 0 ? void 0 : error.name) || 'Error');
+    } };
+    function readPricePack(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsText(file);
+        });
+    }
+    $('import').onchange = async (event) => {
+        var _a, _b, _c;
+        const file = (_a = event.target.files) === null || _a === void 0 ? void 0 : _a[0];
+        if (!file)
+            return;
+        event.target.disabled = true;
+        try {
+            if (file.size > 8 * 1024 * 1024)
+                throw new Error('价格包超出大小限制');
+            const next = JSON.parse(await readPricePack(file));
+            if (!valid(next))
+                throw new Error('价格包格式不对');
+            if (!embedded)
+                await stored(next);
+            activate(next);
+            if (!embedded)
+                (_c = (_b = navigator.storage) === null || _b === void 0 ? void 0 : _b.persist) === null || _c === void 0 ? void 0 : _c.call(_b).catch(() => { });
+            replaceChildren(messages);
+            bubble('本月价格包已导入，可以直接查价。');
+        }
+        catch (_d) {
+            bubble('价格包没导入成功，请选电脑生成的本月价格包，或检查手机储存空间。');
+        }
+        finally {
+            event.target.value = '';
+            event.target.disabled = false;
+        }
+    };
+    async function open() {
+        if (!window.SearchLexicon || !window.SmartPrice) {
+            $('status').textContent = '搜索组件加载中';
+            bubble('搜索组件未就绪，请刷新一次页面。');
+            return;
+        }
+        try {
+            const value = embedded ? JSON.parse(embedded.textContent) : await stored();
+            if (value)
+                activate(value);
+        }
+        catch (_a) {
+            bubble('本机储存暂时不可用，请试用单文件备用版。');
+        }
+        if (!pack) {
+            $('status').textContent = '待导入';
+            bubble('导入本月价格包后，就能离线查型号和比价。');
+        }
+        if (!embedded && 'serviceWorker' in navigator) {
+            try {
+                await navigator.serviceWorker.register('./sw.js');
+                await navigator.serviceWorker.ready;
+                if (!pack)
+                    $('source').textContent = '空壳已缓存 · 等待导入价格包';
+            }
+            catch (_b) {
+                if (!pack)
+                    $('source').textContent = '空壳未缓存 · 请联网刷新';
+            }
+        }
+    }
+    if (document.readyState === 'loading')
+        document.addEventListener('DOMContentLoaded', open, { once: true });
+    else
+        void open();
+})();
+</script>
+</body>
+</html>
